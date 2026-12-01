@@ -1054,19 +1054,24 @@
                             <div id="edition-stage-heading" style="font-size: 15px; font-weight: 800;">Edition 1 — Grand Final</div>
                         </div>
                         <div class="stage-pills" id="stage-selector">
-                            <button class="stage-pill-btn active" id="btn-gf" onclick="setStage('GF', this)">
-                                <span>Grand Final</span>
-                                <span id="gf-pts-desc" style="font-size: 9px; font-weight: normal; opacity: 0.85;">1, 2, 3, 4, 5, 6, 8, 10 pts.</span>
-                            </button>
-                            <button class="stage-pill-btn" id="btn-sf1" onclick="setStage('SF1', this)">
-                                <span>Semi-Final 1</span>
-                                <span style="font-size: 9px; font-weight: normal; opacity: 0.75;">SF1 Results</span>
-                            </button>
-                            <button class="stage-pill-btn" id="btn-sf2" onclick="setStage('SF2', this)">
-                                <span>Semi-Final 2</span>
-                                <span style="font-size: 9px; font-weight: normal; opacity: 0.75;">SF2 Results</span>
-                            </button>
-                        </div>
+    <button class="stage-pill-btn active" id="btn-gf" onclick="setStage('GF', this)">
+        <span>Grand Final</span>
+        <span id="gf-pts-desc" style="font-size: 9px; font-weight: normal; opacity: 0.85;">1, 2, 3, 4, 5, 6, 8, 10 pts.</span>
+    </button>
+    <button class="stage-pill-btn" id="btn-sf1" onclick="setStage('SF1', this)">
+        <span>Semi-Final 1</span>
+        <span style="font-size: 9px; font-weight: normal; opacity: 0.75;">SF1 Results</span>
+    </button>
+    <button class="stage-pill-btn" id="btn-sf2" onclick="setStage('SF2', this)">
+        <span>Semi-Final 2</span>
+        <span style="font-size: 9px; font-weight: normal; opacity: 0.75;">SF2 Results</span>
+    </button>
+    <button class="stage-pill-btn" id="btn-sf3" onclick="setStage('SF3', this)">
+        <span>Semi-Final 3</span>
+        <span style="font-size: 9px; font-weight: normal; opacity: 0.75;">SF3 Results</span>
+    </button>
+</div>
+
                     </div>
 
                     <div class="participation-tracker compact-tracker" id="participation-tracker"></div>
@@ -1161,10 +1166,12 @@
                     <div id="ro-stage-subtitle" style="font-size:12px; color:var(--text-muted);">Performance breakdown by starting slot</div>
                 </div>
                 <div class="stage-pills" id="ro-stage-selector">
-                    <button class="stage-pill-btn active" id="ro-btn-gf" onclick="setRoStage('GF', this)">Grand Final</button>
-                    <button class="stage-pill-btn" id="ro-btn-sf1" onclick="setRoStage('SF1', this)">Semi-Final 1</button>
-                    <button class="stage-pill-btn" id="ro-btn-sf2" onclick="setRoStage('SF2', this)">Semi-Final 2</button>
-                </div>
+    <button class="stage-pill-btn active" id="ro-btn-gf" onclick="setRoStage('GF', this)">Grand Final</button>
+    <button class="stage-pill-btn" id="ro-btn-sf1" onclick="setRoStage('SF1', this)">Semi-Final 1</button>
+    <button class="stage-pill-btn" id="ro-btn-sf2" onclick="setRoStage('SF2', this)">Semi-Final 2</button>
+    <button class="stage-pill-btn" id="ro-btn-sf3" onclick="setRoStage('SF3', this)">Semi-Final 3</button>
+</div>
+
             </div>
 
             <div id="ro-kpi-summary" class="ro-kpi-grid"></div>
@@ -3432,24 +3439,32 @@
         };
 
         function updateStageSelectors() {
-            const hasSF1 = db.results.some(r => r.edition === activeEdition && r.semi === 1);
-            const hasSF2 = db.results.some(r => r.edition === activeEdition && r.semi === 2);
-            
-            const btnSf1 = document.getElementById('btn-sf1');
-            const btnSf2 = document.getElementById('btn-sf2');
-            
-            btnSf1.style.display = hasSF1 ? "block" : "none";
-            btnSf2.style.display = hasSF2 ? "block" : "none";
-            
-            if (!hasSF1 && !hasSF2 && activeStage !== 'GF') setStage('GF', document.getElementById('btn-gf'));
-            else if (!hasSF1 && activeStage === 'SF1') setStage('GF', document.getElementById('btn-gf'));
-            else if (!hasSF2 && activeStage === 'SF2') setStage('GF', document.getElementById('btn-gf'));
+    const hasSF1 = db.results.some(r => r.edition === activeEdition && (r.semi === 1 || r.semi === "1"));
+    const hasSF2 = db.results.some(r => r.edition === activeEdition && (r.semi === 2 || r.semi === "2"));
+    const hasSF3 = db.results.some(r => r.edition === activeEdition && (r.semi === 3 || r.semi === "3" || r.semi === "non-eu"));
+    
+    const btnSf1 = document.getElementById('btn-sf1');
+    const btnSf2 = document.getElementById('btn-sf2');
+    const btnSf3 = document.getElementById('btn-sf3');
+    
+    if (btnSf1) btnSf1.style.display = hasSF1 ? "block" : "none";
+    if (btnSf2) btnSf2.style.display = hasSF2 ? "block" : "none";
+    if (btnSf3) btnSf3.style.display = hasSF3 ? "block" : "none";
+    
+    if (!hasSF1 && !hasSF2 && !hasSF3 && activeStage !== 'GF') setStage('GF', document.getElementById('btn-gf'));
+    else if (!hasSF1 && activeStage === 'SF1') setStage('GF', document.getElementById('btn-gf'));
+    else if (!hasSF2 && activeStage === 'SF2') setStage('GF', document.getElementById('btn-gf'));
+    else if (!hasSF3 && activeStage === 'SF3') setStage('GF', document.getElementById('btn-gf'));
 
-            const globalHasSF1 = db.results.some(r => r.semi === 1);
-            const globalHasSF2 = db.results.some(r => r.semi === 2);
-            document.getElementById('ro-btn-sf1').style.display = globalHasSF1 ? "block" : "none";
-            document.getElementById('ro-btn-sf2').style.display = globalHasSF2 ? "block" : "none";
-        }
+    const globalHasSF1 = db.results.some(r => r.semi === 1 || r.semi === "1");
+    const globalHasSF2 = db.results.some(r => r.semi === 2 || r.semi === "2");
+    const globalHasSF3 = db.results.some(r => r.semi === 3 || r.semi === "3" || r.semi === "non-eu");
+
+    if (document.getElementById('ro-btn-sf1')) document.getElementById('ro-btn-sf1').style.display = globalHasSF1 ? "block" : "none";
+    if (document.getElementById('ro-btn-sf2')) document.getElementById('ro-btn-sf2').style.display = globalHasSF2 ? "block" : "none";
+    if (document.getElementById('ro-btn-sf3')) document.getElementById('ro-btn-sf3').style.display = globalHasSF3 ? "block" : "none";
+}
+
 
         function renderPickers() {
     const sideList = document.getElementById("edition-sidebar-list");
@@ -3723,37 +3738,84 @@ function filterCountriesList() {
         }
 
        function renderEditionTable() {
-            const oldSystemEditions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 20];
-            const gfPtsDesc = document.getElementById("gf-pts-desc");
-            if (gfPtsDesc) {
-                gfPtsDesc.innerText = oldSystemEditions.includes(activeEdition)
-                    ? "1, 2, 3, 4, 5, 6, 8, 10 pts."
-                    : "1, 2, 3, 4, 5, 6, 7, 8, 10, 12 pts.";
-            }
+    const oldSystemEditions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 20];
+    const gfPtsDesc = document.getElementById("gf-pts-desc");
+    if (gfPtsDesc) {
+        gfPtsDesc.innerText = oldSystemEditions.includes(activeEdition)
+            ? "1, 2, 3, 4, 5, 6, 8, 10 pts."
+            : "1, 2, 3, 4, 5, 6, 7, 8, 10, 12 pts.";
+    }
 
-            const stageNames = { GF: "Grand Final", SF1: "Semi-Final 1", SF2: "Semi-Final 2" };
-            const headingEl = document.getElementById("edition-stage-heading");
-            if (headingEl) headingEl.innerText = `Edition ${activeEdition} — ${stageNames[activeStage]}`;
+    const stageNames = { 
+        GF: "Grand Final", 
+        SF1: "Semi-Final 1", 
+        SF2: "Semi-Final 2", 
+        SF3: "Semi-Final 3 / Non-EU" 
+    };
+    const headingEl = document.getElementById("edition-stage-heading");
+    if (headingEl) headingEl.innerText = `Edition ${activeEdition} — ${stageNames[activeStage]}`;
 
-            const tbody = document.getElementById("edition-body");
-            if (!tbody) return;
-            tbody.innerHTML = "";
+    const tbody = document.getElementById("edition-body");
+    if (!tbody) return;
+    tbody.innerHTML = "";
 
-            renderParticipationTracker();
+    renderParticipationTracker();
 
-            const editionData = db.results.filter(r => {
-                if (r.edition !== activeEdition) return false;
-                if (activeStage === 'GF') return isQualifier(r);
-                if (activeStage === 'SF1') return r.semi === 1;
-                if (activeStage === 'SF2') return r.semi === 2;
-                return false;
-            });
+    const editionData = db.results.filter(r => {
+        if (r.edition !== activeEdition) return false;
+        if (activeStage === 'GF') return isQualifier(r);
+        if (activeStage === 'SF1') return r.semi === 1 || r.semi === "1";
+        if (activeStage === 'SF2') return r.semi === 2 || r.semi === "2";
+        if (activeStage === 'SF3') return r.semi === 3 || r.semi === "3" || r.semi === "non-eu";
+        return false;
+    });
 
-            if (editionData.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted); font-style:italic; padding:20px;">No data available for this stage.</td></tr>`;
-                updateMap();
-                return;
-            }
+    if (editionData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--text-muted); font-style:italic; padding:20px;">No data available for this stage.</td></tr>`;
+        updateMap();
+        return;
+    }
+
+    const keyPlace = activeStage === 'GF' ? 'place' : 'semiPlace';
+    const keyRo = activeStage === 'GF' ? 'ro' : 'semiRo';
+    const keyPoints = activeStage === 'GF' ? 'points' : 'semiPoints';
+    const keyJury = activeStage === 'GF' ? 'jury' : 'semiJury';
+    const keyTele = activeStage === 'GF' ? 'tele' : 'semiTele';
+
+    const maxPlace = Math.max(...editionData.map(r => r[keyPlace] || 999).filter(p => p !== 999));
+    editionData.sort((a, b) => (a[keyPlace] || 999) - (b[keyPlace] || 999));
+
+    editionData.forEach(row => {
+        const cData = db.countries[row.countryId];
+        let rowClass = "";
+        const placeVal = row[keyPlace];
+
+        if (placeVal === 1) rowClass = "row-1st";
+        else if (placeVal === 2) rowClass = "row-2nd";
+        else if (placeVal === 3) rowClass = "row-3rd";
+        else if (placeVal === maxPlace && maxPlace !== 999 && maxPlace !== -Infinity) rowClass = "row-last";
+
+        const pts = row[keyPoints] !== undefined ? row[keyPoints] : "-";
+        const jury = row[keyJury] !== undefined ? row[keyJury] : "-";
+        const tele = row[keyTele] !== undefined ? row[keyTele] : "-";
+        const ro = row[keyRo] || "-";
+        const pointsStr = pts === 0 ? `<span style="color:#fca5a5">0</span>` : pts;
+
+        tbody.innerHTML += `
+            <tr class="${rowClass}">
+                <td style="font-weight:bold;">${placeVal || "-"}</td>
+                <td>${ro}</td>
+                <td class="country-cell">${getFlag(cData.code)} ${cData.name}</td>
+                <td class="points-total">${pointsStr}</td>
+                <td>${jury}</td>
+                <td>${tele}</td>
+            </tr>
+        `;
+    });
+
+    updateMap();
+}
+
 
             const keyPlace = activeStage === 'GF' ? 'place' : 'semiPlace';
             const keyRo = activeStage === 'GF' ? 'ro' : 'semiRo';
@@ -4072,57 +4134,61 @@ function filterCountriesList() {
         // TAB 3: RO STATS (REVAMPED)
         // ==========================================
         function renderROStats() {
-            const tbody = document.getElementById("ro-body");
-            const kpiEl = document.getElementById("ro-kpi-summary");
-            const subEl = document.getElementById("ro-stage-subtitle");
-            if (!tbody) return;
-            tbody.innerHTML = "";
+ function renderROStats() {
+    const tbody = document.getElementById("ro-body");
+    const kpiEl = document.getElementById("ro-kpi-summary");
+    const subEl = document.getElementById("ro-stage-subtitle");
+    if (!tbody) return;
+    tbody.innerHTML = "";
 
-            const stageLabels = {
-                GF: "Grand Final slots across all editions",
-                SF1: "Semi-Final 1 slots across all editions",
-                SF2: "Semi-Final 2 slots across all editions"
-            };
-            if (subEl) subEl.innerText = stageLabels[activeRoStage] || "";
+    const stageLabels = {
+        GF: "Grand Final slots across all editions",
+        SF1: "Semi-Final 1 slots across all editions",
+        SF2: "Semi-Final 2 slots across all editions",
+        SF3: "Semi-Final 3 / Non-EU slots across all editions"
+    };
+    if (subEl) subEl.innerText = stageLabels[activeRoStage] || "";
 
-            let roData = {};
+    let roData = {};
 
-            db.results.forEach(r => {
-                let ro, place, points, isApplicable = false;
+    db.results.forEach(r => {
+        let ro, place, points, isApplicable = false;
 
-                if (activeRoStage === 'GF' && isQualifier(r) && r.ro) {
-                    ro = r.ro; place = r.place; points = r.points; isApplicable = true;
-                } else if (activeRoStage === 'SF1' && r.semi === 1 && r.semiRo) {
-                    ro = r.semiRo; place = r.semiPlace; points = r.semiPoints; isApplicable = true;
-                } else if (activeRoStage === 'SF2' && r.semi === 2 && r.semiRo) {
-                    ro = r.semiRo; place = r.semiPlace; points = r.semiPoints; isApplicable = true;
-                }
+        if (activeRoStage === 'GF' && isQualifier(r) && r.ro) {
+            ro = r.ro; place = r.place; points = r.points; isApplicable = true;
+        } else if (activeRoStage === 'SF1' && (r.semi === 1 || r.semi === "1") && r.semiRo) {
+            ro = r.semiRo; place = r.semiPlace; points = r.semiPoints; isApplicable = true;
+        } else if (activeRoStage === 'SF2' && (r.semi === 2 || r.semi === "2") && r.semiRo) {
+            ro = r.semiRo; place = r.semiPlace; points = r.semiPoints; isApplicable = true;
+        } else if (activeRoStage === 'SF3' && (r.semi === 3 || r.semi === "3" || r.semi === "non-eu") && r.semiRo) {
+            ro = r.semiRo; place = r.semiPlace; points = r.semiPoints; isApplicable = true;
+        }
 
-                if (!isApplicable) return;
+        if (!isApplicable) return;
 
-                if (!roData[ro]) {
-                    roData[ro] = { ro, uses: 0, wins: 0, lasts: 0, sumPlace: 0, sumPts: 0, countries: {} };
-                }
-                roData[ro].uses++;
-                if (place === 1) roData[ro].wins++;
+        if (!roData[ro]) {
+            roData[ro] = { ro, uses: 0, wins: 0, lasts: 0, sumPlace: 0, sumPts: 0, countries: {} };
+        }
+        roData[ro].uses++;
+        if (place === 1) roData[ro].wins++;
 
-                let lastPlaceForThisStage;
-                if (activeRoStage === 'GF') {
-                    const edRes = db.results.filter(x => x.edition === r.edition && isQualifier(x));
-                    lastPlaceForThisStage = Math.max(...edRes.map(x => x.place));
-                } else {
-                    const edRes = db.results.filter(x => x.edition === r.edition && x.semi === r.semi);
-                    lastPlaceForThisStage = Math.max(...edRes.map(x => x.semiPlace).filter(x => x !== undefined));
-                }
+        let lastPlaceForThisStage;
+        if (activeRoStage === 'GF') {
+            const edRes = db.results.filter(x => x.edition === r.edition && isQualifier(x));
+            lastPlaceForThisStage = Math.max(...edRes.map(x => x.place));
+        } else {
+            const edRes = db.results.filter(x => x.edition === r.edition && x.semi === r.semi);
+            lastPlaceForThisStage = Math.max(...edRes.map(x => x.semiPlace).filter(x => x !== undefined));
+        }
 
-                if (place === lastPlaceForThisStage && lastPlaceForThisStage !== -Infinity) roData[ro].lasts++;
+        if (place === lastPlaceForThisStage && lastPlaceForThisStage !== -Infinity) roData[ro].lasts++;
 
-                roData[ro].sumPlace += place;
-                roData[ro].sumPts += points;
+        roData[ro].sumPlace += place;
+        roData[ro].sumPts += points;
 
-                if (!roData[ro].countries[r.countryId]) roData[ro].countries[r.countryId] = 0;
-                roData[ro].countries[r.countryId]++;
-            });
+        if (!roData[ro].countries[r.countryId]) roData[ro].countries[r.countryId] = 0;
+        roData[ro].countries[r.countryId]++;
+    });
 
             const sortedROs = Object.keys(roData).sort((a, b) => parseInt(a) - parseInt(b));
 
